@@ -11,7 +11,11 @@
     "build": "vite build",
     "build:singlefile": "vite build --config vite.singlefile.config.js && node scripts/inline-singlefile.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "verify": "node scripts/verify-playwright.mjs"
+    "verify": "node scripts/verify-playwright.mjs",
+    "qa:perf": "node qa/perf.mjs",
+    "qa:plug": "node qa/plug-fit.mjs",
+    "qa:notes": "node qa/notes.mjs",
+    "qa": "npm run qa:plug && npm run qa:notes && npm run qa:perf"
   },
   "dependencies": {
     "three": "0.180.0"

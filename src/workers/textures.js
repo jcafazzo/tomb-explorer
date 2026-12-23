@@ -97,13 +97,13 @@ function makeMaps(kind, size, seed) {
       } else if (kind === 'granite') {
         const n = fbm(u * 8, v * 8, seed, 4);
         const speck = hash2(x, y, seed);
-        const quartz = speck > 0.92 ? 1 : 0;
-        const feld = speck > 0.78 && speck <= 0.92 ? 1 : 0;
-        r = 0.48 + n * 0.10 + feld * 0.18 + quartz * 0.28;
-        g = 0.22 + n * 0.06 + feld * 0.10 + quartz * 0.26;
-        b = 0.18 + n * 0.05 + feld * 0.08 + quartz * 0.24;
-        rg = 0.38 + n * 0.2 - quartz * 0.08;
-        bp = 0.4 + n * 0.2 + quartz * 0.25 + feld * 0.1;
+        const quartz = speck > 0.88 ? 1 : 0;
+        const feld = speck > 0.70 && speck <= 0.88 ? 1 : 0;
+        r = 0.42 + n * 0.08 + feld * 0.24 + quartz * 0.34;
+        g = 0.20 + n * 0.05 + feld * 0.13 + quartz * 0.30;
+        b = 0.16 + n * 0.04 + feld * 0.08 + quartz * 0.28;
+        rg = 0.36 + n * 0.18 - quartz * 0.10;
+        bp = 0.38 + n * 0.18 + quartz * 0.32 + feld * 0.16;
       } else if (kind === 'wood') {
         const grain = fbm(u * 2, v * 18, seed, 4);
         const ring = Math.sin((u * 14 + grain * 3) * Math.PI) * 0.5 + 0.5;

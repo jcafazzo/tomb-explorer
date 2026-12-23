@@ -1,15 +1,15 @@
 import { $ } from './hud.js';
+import {
+  PLUG_WIDTH_M, PASSAGE_WIDTH_M, UPPER_PLUG_MIN, UPPER_PLUG_MAX, clearanceFor,
+} from './plugfit.js';
 
-export const PLUG_WIDTH_M = 1.05664;
-export const PLUG_WIDTH_IN = 41.6;
-export const PASSAGE_WIDTH_M = 1.03632;
-export const PASSAGE_WIDTH_IN = 40.8;
-export const UPPER_PLUG_MIN = 1.030;
-export const UPPER_PLUG_MAX = 1.035;
+export {
+  PLUG_WIDTH_M, PASSAGE_WIDTH_M, UPPER_PLUG_MIN, UPPER_PLUG_MAX, clearanceFor,
+};
 
 export const OPENING_SPAWN = {
   pos: [7.29, 8.85, -68.55],
-  yaw: 0, // look toward -Z, facing the granite plugs
+  yaw: 0,
   pitch: -0.38,
 };
 
@@ -34,18 +34,14 @@ export function createOpening(player) {
     panel.classList.add('hidden');
     open = false;
   }
-  function toggle() {
-    if (open) hide();
-    else show();
-  }
 
   $('btn-measure')?.addEventListener('click', hide);
 
-  function updatePrompt(nearNote) {
+  function updatePrompt(nearNote, nearDist = 1e9) {
     const pr = $('prompt');
     const q = $('plug-question');
     if (q) q.style.display = nearPlugs(player) && !open ? 'block' : 'none';
-    if (nearPlugs(player) && nearNote !== 2) {
+    if (nearPlugs(player) && (nearNote < 0 || nearDist > 1.35)) {
       $('prompt-text').textContent = 'Measure plug vs. passage width';
       pr.style.display = 'block';
       return true;
@@ -53,11 +49,11 @@ export function createOpening(player) {
     return false;
   }
 
-  function tryMeasure(nearNote) {
+  function tryMeasure(nearNote, nearDist = 1e9) {
     if (open) { hide(); return true; }
-    if (nearPlugs(player) && nearNote !== 2) { show(); return true; }
+    if (nearPlugs(player) && (nearNote < 0 || nearDist > 1.35)) { show(); return true; }
     return false;
   }
 
-  return { show, hide, toggle, updatePrompt, tryMeasure, isOpen: () => open };
+  return { show, hide, updatePrompt, tryMeasure, isOpen: () => open };
 }

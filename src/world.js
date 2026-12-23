@@ -45,8 +45,12 @@ function isInteriorBox(x, y, z) {
   return false;
 }
 
+const _mat = new THREE.Matrix4();
 function fillMesh(im, arr, indices, aoArr) {
   const ao = new Float32Array(indices.length);
+  const mats = im.instanceMatrix.array;
+  if (!im.instanceColor) im.setColorAt(0, tmpColor.setRGB(1, 1, 1));
+  const cols = im.instanceColor.array;
   for (let j = 0; j < indices.length; j++) {
     const i = indices[j];
     const o = i * 10;
@@ -54,8 +58,13 @@ function fillMesh(im, arr, indices, aoArr) {
     dummy.scale.set(arr[o + 3], arr[o + 4], arr[o + 5]);
     dummy.rotation.set(arr[o + 6], arr[o + 7], arr[o + 8]);
     dummy.updateMatrix();
-    im.setMatrixAt(j, dummy.matrix);
-    im.setColorAt(j, tmpColor.setRGB(arr[o + 9], arr[o + 9], arr[o + 9]));
+    _mat.copy(dummy.matrix);
+    _mat.toArray(mats, j * 16);
+    const shade = arr[o + 9];
+    if (cols) {
+      const c = j * 3;
+      cols[c] = shade; cols[c + 1] = shade; cols[c + 2] = shade;
+    }
     ao[j] = aoArr ? aoArr[i] : 1;
   }
   im.instanceMatrix.needsUpdate = true;

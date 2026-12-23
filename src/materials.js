@@ -75,7 +75,9 @@ function generateOnMainThread() {
   });
 }
 
+let cachedTextures = null;
 export function generateProceduralTextures() {
+  if (cachedTextures) return Promise.resolve(cachedTextures);
   return new Promise((resolve, reject) => {
     let worker;
     try {
@@ -97,6 +99,7 @@ export function generateProceduralTextures() {
       TEX.sand.roughnessMap.repeat.set(90, 90);
       TEX.sand.bumpMap.repeat.set(90, 90);
       worker.terminate();
+      cachedTextures = TEX;
       resolve(TEX);
     };
     worker.onerror = (e) => {
@@ -119,8 +122,8 @@ export function applyProceduralMaps(MAT, TEX) {
   bind(MAT.limestone, TEX.limestone, 0.94, 0.05);
   bind(MAT.paving, TEX.limestone, 0.94, 0.04);
   bind(MAT.fine, TEX.fine, 0.88, 0.03);
-  bind(MAT.granite, TEX.granite, 0.48, 0.035);
-  bind(MAT.coffer, TEX.granite, 0.42, 0.04);
+  bind(MAT.granite, TEX.granite, 0.46, 0.07);
+  bind(MAT.coffer, TEX.granite, 0.42, 0.06);
   bind(MAT.bedrock, TEX.bedrock, 0.97, 0.08);
   bind(MAT.wood, TEX.wood, 0.78, 0.03);
   return MAT;

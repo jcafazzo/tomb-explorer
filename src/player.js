@@ -3,16 +3,23 @@ import { inInterior } from './collision.js';
 
 export const EYE = 1.55;
 export const RADIUS = 0.34;
+const MIN_Y = -38;
+const MAX_Y = 152;
+const MIN_XZ = -180;
+const MAX_XZ = 180;
 
 export function createPlayer(spawn) {
   return {
-    pos: new THREE.Vector3(...spawn.pos),
+    pos: new THREE.Vector3(spawn.pos[0], spawn.pos[1], spawn.pos[2]),
     vy: 0,
     yaw: spawn.yaw,
     pitch: spawn.pitch || 0,
     grounded: false,
     eyeH: 1.55,
     torch: true,
+    lastSafeX: spawn.pos[0],
+    lastSafeY: spawn.pos[1],
+    lastSafeZ: spawn.pos[2],
   };
 }
 
@@ -20,11 +27,17 @@ export function createCollider(collision, player, keys, touch, camera) {
   const nearbySet = new Set();
   const spheres = [[0, RADIUS, false], [0, 0.27, true]];
 
+  function restoreSafe() {
+    player.pos.set(player.lastSafeX, player.lastSafeY, player.lastSafeZ);
+    player.vy = 0;
+    player.grounded = true;
+  }
+
   function collide(dt) {
     const p = player.pos;
-    const stepUp = player.grounded ? 0.55 : 0.08;
+    const stepUp = player.grounded ? 0.62 : 0.08;
     let ground = -1e9;
-    collision.nearby(p.x, p.z, 2.5, nearbySet);
+    collision.nearby(p.x, p.z, 2.5, nearbySet, p.y, 5);
     for (const i of nearbySet) {
       const t = collision.boxTopY(collision.colliders[i], p.x, p.z, p.y, i);
       if (t > ground && t <= p.y + stepUp) ground = t;
@@ -35,12 +48,17 @@ export function createCollider(collision, player, keys, touch, camera) {
     p.y += player.vy * dt;
     if (!player.grounded && player.vy < 0) {
       let land = -1e9;
-      collision.nearby(p.x, p.z, 2.5, nearbySet);
+      collision.nearby(p.x, p.z, 2.5, nearbySet, prevY, 5);
       for (const i of nearbySet) {
         const t = collision.boxTopY(collision.colliders[i], p.x, p.z, prevY, i);
         if (t > land && t <= prevY + 0.03 && t >= p.y - 0.03) land = t;
       }
       if (land > ground) ground = land;
+    }
+    // Slope follow: if a walkable top is within a 26° step, stay glued to it.
+    if (player.grounded && ground > -1e8 && ground < p.y && p.y - ground < 0.55) {
+      p.y = ground;
+      player.vy = 0;
     }
     if (p.y <= ground) { p.y = ground; player.vy = 0; player.grounded = true; }
     else player.grounded = false;
@@ -48,9 +66,9 @@ export function createCollider(collision, player, keys, touch, camera) {
     spheres[0][0] = p.y + 0.45;
     spheres[1][0] = p.y + player.eyeH - 0.12;
     const _lv = collision._lv;
-    for (const sph of spheres) {
-      const cy = sph[0], r = sph[1], isHead = sph[2];
-      collision.nearby(p.x, p.z, 2, nearbySet);
+    for (let s = 0; s < 2; s++) {
+      const cy = spheres[s][0], r = spheres[s][1], isHead = spheres[s][2];
+      collision.nearby(p.x, p.z, 2, nearbySet, cy, 3);
       for (const i of nearbySet) {
         const c = collision.colliders[i];
         _lv.set(p.x, cy, p.z).applyMatrix4(c.inv);
@@ -85,17 +103,26 @@ export function createCollider(collision, player, keys, touch, camera) {
       }
     }
     collision.pyramidPush(p);
-    p.x = THREE.MathUtils.clamp(p.x, -600, 600);
-    p.z = THREE.MathUtils.clamp(p.z, -600, 600);
+    p.x = THREE.MathUtils.clamp(p.x, MIN_XZ, MAX_XZ);
+    p.z = THREE.MathUtils.clamp(p.z, MIN_XZ, MAX_XZ);
+    if (p.y < MIN_Y || p.y > MAX_Y) restoreSafe();
+
     let roof = 1e9;
-    collision.nearby(p.x, p.z, 2, nearbySet);
+    collision.nearby(p.x, p.z, 2, nearbySet, p.y + player.eyeH, 3);
     for (const i of nearbySet) {
       const b = collision.boxBottomY(collision.colliders[i], p.x, p.z, p.y + player.eyeH);
       if (b > p.y + 0.4 && b < roof) roof = b;
     }
-    const targetEye = Math.min(EYE, Math.max(0.55, roof - p.y - 0.42));
-    if (targetEye < player.eyeH) player.eyeH = targetEye;
-    else player.eyeH += (targetEye - player.eyeH) * Math.min(1, dt * 8);
+    // 1.2 m passages need a reliable duck; ease both down and up.
+    const targetEye = Math.min(EYE, Math.max(0.55, roof - p.y - 0.38));
+    const ease = Math.min(1, dt * (targetEye < player.eyeH ? 14 : 7));
+    player.eyeH += (targetEye - player.eyeH) * ease;
+
+    if (player.grounded) {
+      player.lastSafeX = p.x;
+      player.lastSafeY = p.y;
+      player.lastSafeZ = p.z;
+    }
   }
 
   function movePlayer(dt) {
@@ -111,14 +138,15 @@ export function createCollider(collision, player, keys, touch, camera) {
       const l = Math.hypot(mx, mz); mx /= l; mz /= l;
     }
     if (touch.moveX || touch.moveZ) { mx = touch.moveX; mz = touch.moveZ; }
+    if (touch.padX || touch.padZ) { mx = touch.padX; mz = touch.padZ; }
     player.pos.x += mx * sp * dt;
     player.pos.z += mz * sp * dt;
-    if (keys.Space && player.grounded) { player.vy = 4.6; player.grounded = false; }
+    if ((keys.Space || touch.padJump) && player.grounded) { player.vy = 4.6; player.grounded = false; }
     if (touch.jump && player.grounded) { player.vy = 4.6; player.grounded = false; touch.jump = false; }
     collide(dt);
     camera.position.set(player.pos.x, player.pos.y + player.eyeH, player.pos.z);
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
   }
 
-  return { collide, movePlayer };
+  return { collide, movePlayer, restoreSafe };
 }

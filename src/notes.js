@@ -11,7 +11,9 @@ export function createNotes(scene, DATA, camera, player, foundChambers, updateHU
   gx.fillStyle = grad; gx.fillRect(0, 0, 64, 64);
   const glowTex = new THREE.CanvasTexture(glowC);
   const pg = new THREE.PlaneGeometry(0.55, 0.75);
-  DATA.notes.forEach((n, i) => {
+  const notes = DATA.notes;
+  for (let i = 0; i < notes.length; i++) {
+    const n = notes[i];
     const grp = new THREE.Group();
     const paper = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({
       color: 0xe8d9a0, side: THREE.DoubleSide,
@@ -21,26 +23,31 @@ export function createNotes(scene, DATA, camera, player, foundChambers, updateHU
     }));
     spr.scale.set(2.2, 2.2, 1);
     grp.add(paper); grp.add(spr);
-    grp.position.set(...n.pos);
-    grp.userData = { i, base: n.pos[1], ph: Math.random() * 6 };
+    grp.position.set(n.pos[0], n.pos[1], n.pos[2]);
+    grp.userData.i = i;
+    grp.userData.base = n.pos[1];
+    grp.userData.ph = i * 0.9;
     scene.add(grp); noteMeshes.push(grp);
-  });
+  }
 
   const foundNotes = new Set();
   let nearNote = -1, gameWon = false;
   const t0 = performance.now();
   const _v = new THREE.Vector3(), _f = new THREE.Vector3();
+  const promptEl = $('prompt');
+  const promptText = $('prompt-text');
+  const notePanel = $('note-panel');
 
   function tryInteract() {
-    if (!$('note-panel').classList.contains('hidden')) { closeNote(); return; }
+    if (!notePanel.classList.contains('hidden')) { closeNote(); return; }
     if (nearNote >= 0 && !foundNotes.has(nearNote)) openNote(nearNote);
   }
   function openNote(i) {
-    const n = DATA.notes[i];
+    const n = notes[i];
     $('np-kicker').textContent = 'Field note ' + (i + 1) + ' of 7';
     $('np-title').textContent = n.title;
     $('np-text').textContent = n.text;
-    $('note-panel').classList.remove('hidden');
+    notePanel.classList.remove('hidden');
     document.exitPointerLock && document.exitPointerLock();
     foundNotes.add(i);
     scene.remove(noteMeshes[i]);
@@ -48,13 +55,13 @@ export function createNotes(scene, DATA, camera, player, foundChambers, updateHU
     updateHUDFn();
   }
   function closeNote() {
-    $('note-panel').classList.add('hidden');
-    if (foundNotes.size === DATA.notes.length && !gameWon) {
+    notePanel.classList.add('hidden');
+    if (foundNotes.size === notes.length && !gameWon) {
       gameWon = true;
       const s = Math.floor((performance.now() - t0) / 1000);
       $('win-stats').textContent =
-        `All seven notes recovered in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · ` +
-        `${foundChambers.size} of 7 chambers found`;
+        'All seven notes recovered in ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' · ' +
+        foundChambers.size + ' of 7 chambers found';
       setTimeout(() => $('win').classList.remove('hidden'), 600);
     }
   }
@@ -63,40 +70,54 @@ export function createNotes(scene, DATA, camera, player, foundChambers, updateHU
 
   function checkProximity() {
     camera.getWorldDirection(_f);
-    nearNote = -1; let best = 2.6;
-    noteMeshes.forEach((g, i) => {
-      if (foundNotes.has(i)) return;
-      _v.set(...DATA.notes[i].pos).sub(camera.position);
+    nearNote = -1;
+    let best = 2.6;
+    for (let i = 0; i < noteMeshes.length; i++) {
+      if (foundNotes.has(i)) continue;
+      const p = notes[i].pos;
+      _v.set(p[0] - camera.position.x, p[1] - camera.position.y, p[2] - camera.position.z);
       const d = _v.length();
-      if (d < best && _v.normalize().dot(_f) > 0.5) { best = d; nearNote = i; }
-    });
-    const pr = $('prompt');
+      if (d < best) {
+        _v.multiplyScalar(1 / d);
+        if (_v.dot(_f) > 0.5) { best = d; nearNote = i; }
+      }
+    }
     if (nearNote >= 0) {
-      $('prompt-text').textContent = 'Read field note — ' + DATA.notes[nearNote].title;
-      pr.style.display = 'block';
-    } else pr.style.display = 'none';
-    DATA.chambers.forEach((c) => {
-      if (foundChambers.has(c.name)) return;
-      _v.set(...c.center);
-      const dx = _v.x - player.pos.x, dy = _v.y - (player.pos.y + 1), dz = _v.z - player.pos.z;
+      promptText.textContent = 'Read field note — ' + notes[nearNote].title;
+      promptEl.style.display = 'block';
+    } else promptEl.style.display = 'none';
+
+    const chambers = DATA.chambers;
+    for (let i = 0; i < chambers.length; i++) {
+      const c = chambers[i];
+      if (foundChambers.has(c.name)) continue;
+      const dx = c.center[0] - player.pos.x;
+      const dy = c.center[1] - (player.pos.y + 1);
+      const dz = c.center[2] - player.pos.z;
       if (dx * dx + dz * dz < c.r * c.r && Math.abs(dy) < 5) {
         foundChambers.add(c.name);
         bannerFn(c.name, c.fact);
         updateHUDFn();
       }
-    });
+    }
   }
 
   function animateNotes(now) {
-    noteMeshes.forEach((g, i) => {
-      if (foundNotes.has(i)) return;
+    for (let i = 0; i < noteMeshes.length; i++) {
+      if (foundNotes.has(i)) continue;
+      const g = noteMeshes[i];
       g.position.y = g.userData.base + Math.sin(now * 0.002 + g.userData.ph) * 0.12;
       g.rotation.y = now * 0.001 + g.userData.ph;
-    });
+    }
   }
 
   return {
-    noteMeshes, foundNotes, tryInteract, checkProximity, animateNotes,
+    noteMeshes, foundNotes, tryInteract, checkProximity, animateNotes, openNote, closeNote,
     getNearNote: () => nearNote,
+    getNearDist: () => {
+      if (nearNote < 0) return 1e9;
+      const p = notes[nearNote].pos;
+      return Math.hypot(p[0] - camera.position.x, p[1] - camera.position.y, p[2] - camera.position.z);
+    },
   };
 }

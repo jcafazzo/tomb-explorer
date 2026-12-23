@@ -32,7 +32,7 @@ export function addLighting(scene, sunPos) {
     hemi.intensity = deep ? 0.18 : 0.62;
     ambient.intensity = deep ? 0.16 : 0.28;
     bounce.position.copy(camera.position);
-    bounce.intensity = torchOn && deep ? 3.2 : 0;
+    bounce.intensity = torchOn && deep ? 1.6 : 0;
     const nearQueen = Math.hypot(player.pos.x - 4.9, player.pos.z - 0.0) < 8 && Math.abs(player.pos.y - 22.5) < 5;
     const nearKing = Math.hypot(player.pos.x - 2.5, player.pos.z - 11.0) < 9 && Math.abs(player.pos.y - 44) < 6;
     queenShaft.intensity = nearQueen ? 2.4 : 0;

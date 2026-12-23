@@ -17,7 +17,7 @@ export function showError(m) {
 }
 
 export function updateHUD(foundNotes, noteCount, foundChambers, chamberCount) {
-  $('o-notes').textContent = `${foundNotes} / ${noteCount}`;
+  $('o-notes').textContent = `${foundNotes} of ${noteCount}`;
   $('o-cham').textContent = `${foundChambers} / ${chamberCount}`;
   const hunt = $('o-hunt');
   if (hunt) hunt.textContent = foundNotes >= 1 ? `${foundNotes} of ${noteCount}` : `1 of ${noteCount}`;

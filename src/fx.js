@@ -44,11 +44,12 @@ varying vec2 vUv;
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
   p.y -= 0.15;
-  float n = sin(p.x * 8.0 + uTime * 9.0) * 0.08;
-  float body = 1.0 - length(vec2(p.x * 1.6, p.y * 0.9 + n));
-  float a = smoothstep(0.0, 0.45, body);
-  vec3 col = mix(vec3(1.0, 0.35, 0.05), vec3(1.0, 0.92, 0.55), clamp(body, 0.0, 1.0));
-  gl_FragColor = vec4(col, a * 0.85);
+  float n = sin(p.x * 10.0 + uTime * 11.0) * 0.06 + sin(p.y * 7.0 - uTime * 8.0) * 0.04;
+  float teardrop = length(vec2(p.x * 2.1, (p.y + 0.15) * (p.y > 0.0 ? 0.75 : 1.35) + n));
+  float body = 1.0 - teardrop;
+  float a = smoothstep(0.02, 0.55, body);
+  vec3 col = mix(vec3(1.0, 0.42, 0.08), vec3(1.0, 0.90, 0.55), clamp(body, 0.0, 1.0));
+  gl_FragColor = vec4(col, a * 0.32);
 }
 `;
 
@@ -89,7 +90,7 @@ export function createFx(scene, camera) {
   scene.add(dust);
 
   const flame = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.08, 0.13),
+    new THREE.PlaneGeometry(0.055, 0.09),
     new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 } },
       vertexShader: flameVert,
@@ -128,8 +129,8 @@ export function createFx(scene, camera) {
 
     flame.material.uniforms.uTime.value = time;
     right.crossVectors(fwd, up).normalize();
-    flame.position.copy(camera.position).addScaledVector(fwd, 0.55).addScaledVector(right, 0.18);
-    flame.position.y -= 0.22;
+    flame.position.copy(camera.position).addScaledVector(fwd, 0.42).addScaledVector(right, 0.16);
+    flame.position.y -= 0.20;
     flame.quaternion.copy(camera.quaternion);
     flame.visible = torchOn;
 

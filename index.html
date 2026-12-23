@@ -38,8 +38,9 @@
   #objectives { position:absolute; top:16px; left:16px; font-size:12.5px; color:#d9c89b;
     background:rgba(10,8,5,.55); border:1px solid rgba(216,180,106,.25); border-radius:6px; padding:10px 14px; line-height:1.7; }
   #objectives .done { color:var(--gold); }
-  #meta { position:absolute; top:16px; right:16px; text-align:right; font-size:12.5px; color:#b9a67e;
-    background:rgba(10,8,5,.55); border:1px solid rgba(216,180,106,.25); border-radius:6px; padding:10px 14px; line-height:1.7; }
+  #meta { position:absolute; top:16px; right:16px; text-align:right; font-size:13px; color:#f2e7c9;
+    background:rgba(8,6,4,.82); border:1px solid rgba(216,180,106,.55); border-radius:6px; padding:10px 14px; line-height:1.7; }
+  #meta .hint { color:#f2e7c9; font-size:12.5px; letter-spacing:.02em; }
   #cross { position:absolute; top:50%; left:50%; width:6px; height:6px; margin:-3px;
     border-radius:50%; background:rgba(232,220,192,.75); box-shadow:0 0 6px rgba(0,0,0,.8); }
   #prompt { position:absolute; bottom:17%; left:50%; transform:translateX(-50%); font-size:14px;
@@ -86,6 +87,11 @@
     border:1px solid rgba(216,180,106,.3); border-radius:6px; padding:8px 10px; }
   #plug-question { display:none; position:absolute; top:18%; left:50%; transform:translateX(-50%);
     font-family:Georgia,serif; font-size:22px; color:#f2e7c9; text-shadow:0 2px 16px #000; }
+  #note-beacon { display:none; position:absolute; left:50%; bottom:24%; transform:translateX(-50%);
+    font-size:12px; color:#f2e7c9; letter-spacing:.08em; text-shadow:0 2px 10px #000; }
+  #lock-hint { display:none; position:absolute; bottom:12%; left:50%; transform:translateX(-50%);
+    font-size:13px; color:#f2e7c9; background:rgba(8,6,4,.78); border:1px solid rgba(216,180,106,.5);
+    border-radius:6px; padding:8px 14px; }
   #measure .card { text-align:left; }
   #measure h2 { font-size:26px; font-weight:normal; color:var(--gold); margin-bottom:12px; }
   #measure p, #measure li { font-size:15px; line-height:1.65; color:#d9c89b; }
@@ -106,11 +112,13 @@
   </div>
   <div id="meta">
     <div id="m-time">00:00</div>
-    <div style="color:#7a6c52">F torch · M mute</div>
+    <div class="hint">F torch · M mute</div>
   </div>
   <div id="cross"></div>
   <div id="prompt"><b>E</b><span id="prompt-text">Read field note</span></div>
   <div id="plug-question">Will the granite plug fit?</div>
+  <div id="note-beacon">Note III this way</div>
+  <div id="lock-hint">Click to look · drag if pointer lock is unavailable</div>
   <div id="banner"><div class="b-name"></div><div class="b-fact"></div></div>
 </div>
 <div id="perf"></div>
