@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "source": "index.html DATA extract",
+  "spawn": {
+    "pos": [
+      -0.4,
+      0,
+      -122.7
+    ],
+    "yaw": 3.141592653589793
+  },
+  "notes": [
+    {
+      "pos": [
+        7.3,
+        9.4,
+        -70
+      ],
+      "title": "I · The Descending Passage",
+      "text": "The original entrance pierces the north face about 17 m above the base. The passage is barely a metre wide and 1.2 m high — pharaoh's builders and modern visitors alike must crouch. Below you it drops 30 m into the bedrock."
+    },
+    {
+      "pos": [
+        0.7,
+        -29.3,
+        5.2
+      ],
+      "title": "II · The Subterranean Chamber",
+      "text": "Carved straight into living bedrock, 30 m below the desert. The walls were never smoothed, the floor never levelled — work stopped mid-chisel. Was this meant to be Khufu's tomb before the plan changed? No one knows."
+    },
+    {
+      "pos": [
+        7.3,
+        16.4,
+        -57.9
+      ],
+      "title": "III · The Ascending Passage",
+      "text": "Three granite plugs, each weighing tonnes, were slid down this passage to seal the tomb forever. Around AD 820, Caliph al-Ma'mun's men gave up shifting them and hacked a rough tunnel around instead — the 'robbers tunnel' you squeezed through to get here."
+    },
+    {
+      "pos": [
+        4.9,
+        22.6,
+        0
+      ],
+      "title": "IV · The Queen's Chamber",
+      "text": "No queen was ever buried here — the name is a medieval guess. Admire the finely jointed limestone, the tall niche in the east wall, and the two narrow shafts. One still ends at a 4,500-year-old sealed stone 'door' with copper handles."
+    },
+    {
+      "pos": [
+        7.3,
+        41.7,
+        -5
+      ],
+      "title": "V · The Grand Gallery",
+      "text": "47.8 m long, 8.6 m high, its walls corbelled inward in seven great overlapping courses — a stone vault with no mortar. In 2017 the ScanPyramids team found a 30-metre void above this gallery. It has never been entered."
+    },
+    {
+      "pos": [
+        7.2,
+        44.6,
+        5
+      ],
+      "title": "VI · The Antechamber",
+      "text": "Three granite portcullis slabs once hung in the grooves you can still see in these walls, ready to drop and seal the King's Chamber. Grave robbers beat them anyway — antiquity's security system, defeated."
+    },
+    {
+      "pos": [
+        2.5,
+        44.2,
+        11
+      ],
+      "title": "VII · The King's Chamber",
+      "text": "10.48 × 5.24 m of red Aswan granite, 5.85 m high. The lidless sarcophagus is wider than any passage — it was set here while the pyramid rose around it. Above you, five relieving chambers carry six million tonnes of stone."
+    }
+  ],
+  "chambers": [
+    {
+      "name": "The Descending Passage",
+      "center": [
+        7.3,
+        -11,
+        -42
+      ],
+      "r": 9,
+      "fact": "Original entrance, north face — crouch, the ceiling is 1.2 m up."
+    },
+    {
+      "name": "The Subterranean Chamber",
+      "center": [
+        0.7,
+        -29.5,
+        5.2
+      ],
+      "r": 7,
+      "fact": "Unfinished bedrock chamber, 30 m below the base."
+    },
+    {
+      "name": "The Ascending Passage",
+      "center": [
+        7.3,
+        22,
+        -45
+      ],
+      "r": 7,
+      "fact": "Sealed by three granite plugs; bypassed by al-Ma'mun's tunnel."
+    },
+    {
+      "name": "The Queen's Chamber",
+      "center": [
+        4.9,
+        22.5,
+        0
+      ],
+      "r": 5.5,
+      "fact": "Limestone chamber with an empty niche and two mysterious shafts."
+    },
+    {
+      "name": "The Grand Gallery",
+      "center": [
+        7.3,
+        34.5,
+        -18
+      ],
+      "r": 11,
+      "fact": "Corbelled vault, 8.6 m high — with a hidden void above."
+    },
+    {
+      "name": "The Antechamber",
+      "center": [
+        7.2,
+        44,
+        5
+      ],
+      "r": 4,
+      "fact": "Granite portcullis grooves — the tomb's last lock."
+    },
+    {
+      "name": "The King's Chamber",
+      "center": [
+        2.5,
+        44,
+        11
+      ],
+      "r": 6.5,
+      "fact": "Red granite, 10.48 × 5.24 m. The sarcophagus predates the roof."
+    }
+  ],
+  "materials": [
+    "limestone",
+    "dark",
+    "paving",
+    "basalt",
+    "granite",
+    "bedrock",
+    "fine",
+    "metal",
+    "wood",
+    "coffer",
+    "shaft"
+  ],
+  "boxCounts": {
+    "limestone": 73067,
+    "dark": 148,
+    "paving": 415,
+    "basalt": 361,
+    "granite": 241,
+    "bedrock": 223,
+    "fine": 1005,
+    "metal": 20,
+    "wood": 246,
+    "coffer": 5,
+    "shaft": 18
+  },
+  "wallCounts": {
+    "fine": {
+      "positions": 78120,
+      "uvs": 52080
+    },
+    "bedrock": {
+      "positions": 17712,
+      "uvs": 11808
+    },
+    "granite": {
+      "positions": 432,
+      "uvs": 288
+    }
+  },
+  "colliderCount": 2061,
+  "noFloorCount": 250,
+  "textures": {
+    "limestone": "data/textures/limestone.jpg",
+    "granite": "data/textures/granite.jpg",
+    "bedrock": "data/textures/bedrock.jpg",
+    "fine": "data/textures/fine.jpg",
+    "wood": "data/textures/wood.jpg",
+    "sand": "data/textures/sand.jpg"
+  },
+  "plugs": [
+    {
+      "i": 36,
+      "pos": [
+        7.29,
+        5.852,
+        -75.164
+      ],
+      "size": [
+        1,
+        1.07,
+        1.453
+      ]
+    },
+    {
+      "i": 37,
+      "pos": [
+        7.29,
+        6.627,
+        -73.564
+      ],
+      "size": [
+        1,
+        1.07,
+        1.453
+      ]
+    },
+    {
+      "i": 38,
+      "pos": [
+        7.29,
+        7.402,
+        -71.964
+      ],
+      "size": [
+        1,
+        1.07,
+        1.453
+      ]
+    }
+  ]
+}

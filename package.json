@@ -1,0 +1,24 @@
+{
+  "name": "tomb-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tomb Explorer — native Three.js walk through the Great Pyramid of Giza",
+  "scripts": {
+    "extract": "node scripts/extract-world.mjs",
+    "bake-ao": "node scripts/bake-ao.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "build:singlefile": "vite build --config vite.singlefile.config.js",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "verify": "node scripts/verify-playwright.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "vite": "^6.3.5",
+    "vite-plugin-singlefile": "^2.2.0"
+  }
+}
