@@ -9,7 +9,7 @@ export function createPlayer(spawn) {
     pos: new THREE.Vector3(...spawn.pos),
     vy: 0,
     yaw: spawn.yaw,
-    pitch: 0,
+    pitch: spawn.pitch || 0,
     grounded: false,
     eyeH: 1.55,
     torch: true,

@@ -9,7 +9,7 @@
     "bake-ao": "node scripts/bake-ao.mjs",
     "dev": "vite",
     "build": "vite build",
-    "build:singlefile": "vite build --config vite.singlefile.config.js",
+    "build:singlefile": "vite build --config vite.singlefile.config.js && node scripts/inline-singlefile.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "verify": "node scripts/verify-playwright.mjs"
   },

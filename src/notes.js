@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { $ } from './hud.js';
-import { chime, blip } from './audio.js';
+import { parchment, blip } from './audio.js';
 
 export function createNotes(scene, DATA, camera, player, foundChambers, updateHUDFn, bannerFn) {
   const noteMeshes = [];
@@ -44,7 +44,7 @@ export function createNotes(scene, DATA, camera, player, foundChambers, updateHU
     document.exitPointerLock && document.exitPointerLock();
     foundNotes.add(i);
     scene.remove(noteMeshes[i]);
-    chime();
+    parchment();
     updateHUDFn();
   }
   function closeNote() {

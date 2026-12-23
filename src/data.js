@@ -52,17 +52,30 @@ export function parseWorldBin(buffer) {
   return { boxes, walls, colliders, colliderCount, noFloor, noFloorCount };
 }
 
+function b64ToBuf(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
 export async function loadWorld() {
-  const [meta, bin] = await Promise.all([
-    fetch('./data/world.json').then((r) => {
-      if (!r.ok) throw new Error('world.json failed to load');
-      return r.json();
-    }),
-    fetch('./data/world.bin').then((r) => {
-      if (!r.ok) throw new Error('world.bin failed to load');
-      return r.arrayBuffer();
-    }),
-  ]);
+  let meta, bin;
+  if (window.__WORLD_JSON && window.__WORLD_BIN_B64) {
+    meta = window.__WORLD_JSON;
+    bin = b64ToBuf(window.__WORLD_BIN_B64);
+  } else {
+    [meta, bin] = await Promise.all([
+      fetch('./data/world.json').then((r) => {
+        if (!r.ok) throw new Error('world.json failed to load');
+        return r.json();
+      }),
+      fetch('./data/world.bin').then((r) => {
+        if (!r.ok) throw new Error('world.bin failed to load');
+        return r.arrayBuffer();
+      }),
+    ]);
+  }
   const parsed = parseWorldBin(bin);
   return {
     ...parsed,

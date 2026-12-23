@@ -69,10 +69,28 @@
     background:rgba(216,180,106,.08); border:1px solid rgba(216,180,106,.4); display:none; }
   #nub { position:absolute; width:48px; height:48px; border-radius:50%; background:rgba(216,180,106,.45); }
   .hidden { display:none !important; }
-  #load { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+  #load { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
     background:#0d0b08; color:#b9a67e; font-style:italic; font-size:15px; letter-spacing:.1em; }
   #err { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center;
     background:#0d0b08; color:#e08a8a; padding:40px; text-align:center; font-size:14px; line-height:1.7; }
+  #btn-enter { min-width:280px; min-height:56px; font-size:18px; }
+  #enter-spin { display:none; width:16px; height:16px; margin-left:10px; border:2px solid #0d0b08;
+    border-top-color:transparent; border-radius:50%; animation:spin .7s linear infinite; vertical-align:middle; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #stream { position:fixed; left:16px; right:16px; bottom:16px; z-index:35; display:none;
+    background:rgba(10,8,5,.7); border:1px solid rgba(216,180,106,.3); border-radius:6px; padding:8px 12px;
+    font-family:Verdana,sans-serif; font-size:11px; color:#d9c89b; }
+  #stream-bar { height:6px; width:0; background:var(--gold); border-radius:4px; margin-top:6px; }
+  #perf { display:none; position:fixed; left:16px; bottom:56px; z-index:36; white-space:pre;
+    font:12px/1.45 ui-monospace,monospace; color:#d8b46a; background:rgba(10,8,5,.72);
+    border:1px solid rgba(216,180,106,.3); border-radius:6px; padding:8px 10px; }
+  #plug-question { display:none; position:absolute; top:18%; left:50%; transform:translateX(-50%);
+    font-family:Georgia,serif; font-size:22px; color:#f2e7c9; text-shadow:0 2px 16px #000; }
+  #measure .card { text-align:left; }
+  #measure h2 { font-size:26px; font-weight:normal; color:var(--gold); margin-bottom:12px; }
+  #measure p, #measure li { font-size:15px; line-height:1.65; color:#d9c89b; }
+  #measure ul { margin:12px 0 18px 18px; }
+  #measure .note { font-size:12.5px; color:#a8977a; font-style:italic; }
 </style>
 </head>
 <body>
@@ -83,6 +101,7 @@
 <div id="hud">
   <div id="objectives">
     <div>◈ Field notes <span id="o-notes" class="done">0 / 7</span></div>
+    <div>◈ Next note <span id="o-hunt" class="done">1 of 7</span></div>
     <div>◈ Chambers found <span id="o-cham" class="done">0 / 7</span></div>
   </div>
   <div id="meta">
@@ -91,8 +110,11 @@
   </div>
   <div id="cross"></div>
   <div id="prompt"><b>E</b><span id="prompt-text">Read field note</span></div>
+  <div id="plug-question">Will the granite plug fit?</div>
   <div id="banner"><div class="b-name"></div><div class="b-fact"></div></div>
 </div>
+<div id="perf"></div>
+<div id="stream">Streaming exterior masonry<div id="stream-bar"></div></div>
 
 <div id="touch-ui">
   <div id="stick"><div id="nub"></div></div>
@@ -101,27 +123,45 @@
   <div class="tbtn" id="t-torch">TORCH</div>
 </div>
 
-<div id="start" class="overlay hidden">
+<div id="start" class="overlay">
   <div class="card">
     <div class="kicker">Giza · c. 2560 BC</div>
     <h1>TOMB EXPLORER</h1>
     <div class="sub">The Great Pyramid of Khufu — built from real survey data</div>
     <div class="story">
-      Dusk on the Giza plateau. The last tour group has gone, and the north-face
-      entrance stands open. Somewhere inside — down the Descending Passage, past
-      the granite plugs, beneath six million tonnes of stone — lie
-      <b style="color:#f2e7c9">seven field notes</b> left by the survey team.
-      Find them all. Mind your head: the old passages are barely a metre high.
+      You stand at the junction of the Descending and Ascending Passages.
+      Ahead, three granite plugs still choke the climb. One question waits
+      in the stone: <b style="color:#f2e7c9">Will the granite plug fit?</b>
+      Press E to compare widths. A glowing field note — <b style="color:#f2e7c9">1 of 7</b> —
+      marks the hunt. Mind your head: the old passages are barely a metre high.
     </div>
     <div class="controls">
       <div><b>W A S D</b> move</div><div><b>mouse</b> look</div>
       <div><b>space</b> jump</div><div><b>shift</b> run</div>
       <div><b>E</b> read note</div><div><b>F</b> torch</div>
     </div>
-    <button class="btn" id="btn-enter">Enter the pyramid</button>
+    <button class="btn" id="btn-enter">Enter the pyramid<span id="enter-spin"></span></button>
+    <div class="fine">Press Enter or Space, or tap anywhere on this card.</div>
     <div class="fine">Every chamber in this game uses the surveyed dimensions of the real
       monument — King's Chamber 10.48 × 5.24 m, Grand Gallery 47.8 m, and all.
       Geometry: jcafazzo/great-pyramid-field-atlas.</div>
+  </div>
+</div>
+
+<div id="measure" class="overlay hidden">
+  <div class="card">
+    <div class="kicker">Width comparison · not a construction proof</div>
+    <h2>Will the granite plug fit?</h2>
+    <p>These figures compare published widths. They are measurements, not evidence of how the plugs were set.</p>
+    <ul>
+      <li>Plug width (Smyth/Petrie): <b>1.05664 m</b> (41.6 in)</li>
+      <li>Gallery/passage width: <b>1.03632 m</b> (40.8 in)</li>
+      <li>Upper-plug range (Legon): <b>1.030–1.035 m</b></li>
+    </ul>
+    <p class="note">The Petrie plug width is slightly wider than the 1.03632 m passage figure.
+      Legon’s upper-plug range sits at or just under that passage width.
+      Treat this as a labelled width check, not proof of construction.</p>
+    <button class="btn" id="btn-measure">Close measurement</button>
   </div>
 </div>
 

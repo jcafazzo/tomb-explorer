@@ -17,7 +17,7 @@ export function createTorch(scene, player) {
   function updateTorch(dt, camera) {
     torchT += dt;
     const f = 1 + 0.14 * Math.sin(torchT * 31) * Math.sin(torchT * 17.3) + 0.06 * Math.sin(torchT * 57);
-    torch.intensity = 26 * f;
+    torch.intensity = 14 * f;
     torch.position.copy(camera.position);
     torchGlow.position.copy(camera.position);
   }
